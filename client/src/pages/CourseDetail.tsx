@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { api, ApiError, type CouponValidation, type Course, type Slot } from "../api";
+import PaymentCheckout from "../components/PaymentCheckout";
 import SlotCalendar, { toDateKey } from "../components/SlotCalendar";
 import { Button, CourseImage, ErrorNote, Input, Modal, ModalActions, OrnamentalDivider, Spinner } from "../components/ui";
 import { formatDateTime, formatTime, isTKey, useI18n } from "../i18n";
@@ -23,6 +24,7 @@ export default function CourseDetail() {
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [payOnline, setPayOnline] = useState(false);
   const [sandbox, setSandbox] = useState(false);
+  const [checkout, setCheckout] = useState<{ url: string; bookingId: string; slot: Slot; amount: number } | null>(null);
   const [returned, setReturned] = useState<{ bookingId: string } | null>(null);
   const [paymentState, setPaymentState] = useState<"checking" | "paid" | "unconfirmed" | null>(null);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -163,7 +165,10 @@ export default function CourseDetail() {
     setBusy(true);
     try {
       const { lastName, ...contact } = form;
-      const res = await api.post<{ paymentUrl?: string }>("/api/bookings", {
+      const res = await api.post<{
+        paymentUrl?: string;
+        booking: { id: string; finalPrice: number | null };
+      }>("/api/bookings", {
         slotId: bookingSlot.id,
         ...contact,
         name: `${contact.name.trim()} ${lastName.trim()}`.trim(),
@@ -174,8 +179,14 @@ export default function CourseDetail() {
           : (couponResult?.code ?? (couponCode.trim() || undefined)),
       });
       if (res.paymentUrl) {
-        setSuccess(t("paymentRedirecting"));
-        window.location.href = res.paymentUrl;
+        setCheckout({
+          url: res.paymentUrl,
+          bookingId: res.booking.id,
+          slot: bookingSlot,
+          amount: res.booking.finalPrice ?? course?.price ?? 0,
+        });
+        setBookingSlot(null);
+        setPaymentState(null);
         return;
       }
       setBookingSlot(null);
@@ -331,6 +342,21 @@ export default function CourseDetail() {
           </div>
         )}
       </section>
+
+      {checkout && (
+        <PaymentCheckout
+          key={checkout.bookingId}
+          url={checkout.url}
+          bookingId={checkout.bookingId}
+          title={pick(course, "title")}
+          details={`${formatDateTime(checkout.slot.startsAt, lang)} · ${formatTime(checkout.slot.startsAt, lang)}`}
+          amount={checkout.amount}
+          onClose={() => {
+            setCheckout(null);
+            loadSlots();
+          }}
+        />
+      )}
 
       {/* Guest booking form */}
       {bookingSlot && (

@@ -3,6 +3,7 @@ import express, { Router } from "express";
 import { morningSandbox, onlinePaymentFor } from "../morning.js";
 import { sendAdminNewBookingEmail, sendBookingConfirmationEmail } from "../mail.js";
 import { prisma } from "../prisma.js";
+import { releaseBooking } from "./bookings.js";
 
 export const paymentsRouter = Router();
 
@@ -19,6 +20,22 @@ paymentsRouter.get("/status/:id", async (req, res) => {
     .catch(() => null);
   if (!booking) return res.status(404).json({ error: "Not found" });
   res.set("Cache-Control", "no-store").json({ paid: booking.paymentStatus === "paid" });
+});
+
+// The payer closed the payment form: free the seat now instead of after the hold expires.
+// If a payment still lands, the notification below confirms the booking again.
+paymentsRouter.post("/abandon/:id", async (req, res) => {
+  try {
+    const booking = await prisma.booking.findUnique({
+      where: { id: req.params.id },
+      select: { paymentStatus: true },
+    });
+    if (booking?.paymentStatus === "unpaid") await releaseBooking(req.params.id);
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("Releasing an abandoned booking failed:", err);
+    res.status(500).json({ error: "Server error" });
+  }
 });
 
 function sameSecret(a: string, b: string) {

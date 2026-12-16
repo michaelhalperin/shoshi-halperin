@@ -35,7 +35,12 @@ export async function releaseBooking(id: string) {
   await prisma.$transaction(async (tx) => {
     const existing = await tx.booking.findUnique({ where: { id } });
     if (!existing || existing.paymentStatus === "paid" || existing.status === "cancelled") return;
-    await tx.booking.update({ where: { id }, data: { status: "cancelled" } });
+    // Conditional, so a payment confirmation landing at the same moment wins.
+    const { count } = await tx.booking.updateMany({
+      where: { id, paymentStatus: { not: "paid" }, status: { not: "cancelled" } },
+      data: { status: "cancelled" },
+    });
+    if (count === 0) return;
     if (existing.couponId) {
       await tx.coupon.update({ where: { id: existing.couponId }, data: { usedCount: { decrement: 1 } } });
     }
