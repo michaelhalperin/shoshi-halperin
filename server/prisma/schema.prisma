@@ -103,6 +103,8 @@ model Booking {
   paymentTransactionId String?
   paidAmount     Float?
   paidAt         DateTime?
+  // Paid (or to be paid) through morning's sandbox, by the admin. No real money.
+  testPayment    Boolean  @default(false)
   reminderSentAt DateTime?
   thankYouSentAt DateTime?
   createdAt      DateTime @default(now())

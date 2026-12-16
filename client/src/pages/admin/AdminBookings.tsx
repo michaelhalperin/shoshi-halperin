@@ -173,6 +173,7 @@ export default function AdminBookings() {
                           ) : (
                             <Badge tone="green">{t("confirmed")}</Badge>
                           )}
+                          {b.testPayment ? <Badge tone="amber">{t("testBadge")}</Badge> : null}
                           {b.paymentStatus === "paid" && b.status !== "cancelled" ? (
                             <Badge tone="green">{t("paid")}</Badge>
                           ) : null}

@@ -2,7 +2,7 @@ import { sendBookingReminderEmail, sendThankYouEmail } from "./mail.js";
 import { prisma } from "./prisma.js";
 import { releaseBooking } from "./routes/bookings.js";
 
-// An unpaid booking holds its spot only while the Grow payment page is valid.
+// How long an unpaid booking holds its spot.
 const UNPAID_HOLD_MS = 30 * 60 * 1000;
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -48,6 +48,7 @@ export async function sendDueBookingEmails(now = new Date()) {
   const reminders = await prisma.booking.findMany({
     where: {
       status: "confirmed",
+      testPayment: false,
       email: { not: null },
       reminderSentAt: null,
       slot: { startsAt: { gt: now, lte: new Date(now.getTime() + 24 * HOUR_MS) } },
@@ -70,6 +71,7 @@ export async function sendDueBookingEmails(now = new Date()) {
   const thankYous = await prisma.booking.findMany({
     where: {
       status: "confirmed",
+      testPayment: false,
       email: { not: null },
       thankYouSentAt: null,
       slot: {

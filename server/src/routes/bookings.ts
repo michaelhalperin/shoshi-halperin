@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { Router } from "express";
 import { z } from "zod";
 import { requireAdmin } from "../auth.js";
@@ -13,7 +14,7 @@ import {
   sendBookingRequestEmail,
 } from "../mail.js";
 import { buildIcs } from "../calendar.js";
-import { createGrowPayment, growConfigured } from "../grow.js";
+import { createMorningPayment, morningSandbox, onlinePaymentFor } from "../morning.js";
 import { clientBaseUrl } from "../mail.js";
 import { prisma } from "../prisma.js";
 
@@ -98,11 +99,12 @@ bookingsRouter.post("/", async (req, res) => {
 
       // Price on request and free workshops skip online payment and wait for approval.
       const amount = slot.course.customPrice ? 0 : (finalPrice ?? slot.course.price);
-      const payOnline = growConfigured() && amount > 0;
+      const payOnline = onlinePaymentFor(req) && amount > 0;
 
       return tx.booking.create({
         data: {
           paymentStatus: payOnline ? "unpaid" : "none",
+          testPayment: payOnline && morningSandbox(),
           slotId,
           name,
           phone,
@@ -119,24 +121,28 @@ bookingsRouter.post("/", async (req, res) => {
     });
 
     if (booking.paymentStatus === "unpaid") {
-      // Held for a short while; confirmed by the Grow callback once the payment goes through.
+      // Held for a short while; confirmed by morning's notification once the payment goes through.
       const amount = booking.finalPrice ?? booking.slot.course.price;
       const site = clientBaseUrl();
       try {
-        const payment = await createGrowPayment({
+        // morning's notification carries no documented signature, so a per-booking secret
+        // goes in the notify address only. It must never reach the visitor's browser.
+        const notifyToken = crypto.randomBytes(24).toString("hex");
+        await prisma.booking.update({
+          where: { id: booking.id },
+          data: { paymentProcessToken: notifyToken },
+        });
+        const payment = await createMorningPayment({
           bookingId: booking.id,
           amount,
-          description: `${booking.slot.course.titleHe}`,
+          description: booking.lang === "en" ? booking.slot.course.titleEn : booking.slot.course.titleHe,
+          lang: booking.lang === "en" ? "en" : "he",
           fullName: booking.name,
           phone: booking.phone,
           email,
-          successUrl: `${site}/courses/${booking.slot.course.id}?payment=success`,
-          cancelUrl: `${site}/courses/${booking.slot.course.id}?payment=cancelled`,
-          notifyUrl: `${site}/api/payments/grow/notify`,
-        });
-        await prisma.booking.update({
-          where: { id: booking.id },
-          data: { paymentProcessId: payment.processId, paymentProcessToken: payment.processToken },
+          successUrl: `${site}/courses/${booking.slot.course.id}?payment=success&booking=${booking.id}`,
+          failureUrl: `${site}/courses/${booking.slot.course.id}?payment=cancelled`,
+          notifyUrl: `${site}/api/payments/morning/notify?booking=${booking.id}&token=${notifyToken}`,
         });
         return res.status(201).json({ booking, paymentUrl: payment.url });
       } catch (err) {

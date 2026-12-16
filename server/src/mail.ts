@@ -480,6 +480,7 @@ export async function sendPasswordResetEmail(
 // ---------------------------------------------------------------------------
 
 export interface AdminBookingAlertDetails {
+  to?: string;
   name: string;
   phone: string;
   email?: string | null;
@@ -508,7 +509,7 @@ export async function sendAdminNewBookingEmail(details: AdminBookingAlertDetails
   });
 
   return sendEmail({
-    to: adminAddress(),
+    to: details.to ?? adminAddress(),
     subject: `בקשת הזמנה — ${details.name}, ${details.courseTitleHe}`,
     text,
     html,

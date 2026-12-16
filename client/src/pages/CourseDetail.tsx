@@ -22,6 +22,9 @@ export default function CourseDetail() {
   const [form, setForm] = useState({ name: "", lastName: "", phone: "", email: "" });
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [payOnline, setPayOnline] = useState(false);
+  const [sandbox, setSandbox] = useState(false);
+  const [returned, setReturned] = useState<{ bookingId: string } | null>(null);
+  const [paymentState, setPaymentState] = useState<"checking" | "paid" | "unconfirmed" | null>(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const [couponCode, setCouponCode] = useState("");
   const [couponResult, setCouponResult] = useState<CouponValidation | null>(null);
@@ -34,16 +37,49 @@ export default function CourseDetail() {
   const [viewMonth, setViewMonth] = useState(() => new Date().getMonth());
 
   useEffect(() => {
-    api.get<{ online: boolean }>("/api/payments/config").then((d) => setPayOnline(d.online)).catch(() => {});
+    api
+      .get<{ online: boolean; sandbox?: boolean }>("/api/payments/config")
+      .then((d) => {
+        setPayOnline(d.online);
+        setSandbox(Boolean(d.sandbox));
+      })
+      .catch(() => {});
   }, []);
 
   // Coming back from the payment page.
   useEffect(() => {
     const result = searchParams.get("payment");
     if (!result) return;
-    setSuccess(result === "success" ? t("paymentSuccess") : t("paymentCancelled"));
+    const bookingId = searchParams.get("booking");
+    if (result !== "success") setSuccess(t("paymentCancelled"));
+    else if (bookingId) setReturned({ bookingId });
     setSearchParams({}, { replace: true });
   }, [searchParams, setSearchParams, t]);
+
+  // The return address proves nothing, so ask the server until morning's notification lands.
+  useEffect(() => {
+    if (!returned) return;
+    let stopped = false;
+    let timer = 0;
+    let attempts = 0;
+    setPaymentState("checking");
+    const check = async () => {
+      attempts += 1;
+      const paid = await api
+        .get<{ paid: boolean }>(`/api/payments/status/${encodeURIComponent(returned.bookingId)}`)
+        .then((d) => d.paid)
+        .catch(() => false);
+      if (stopped) return;
+      if (paid) return setPaymentState("paid");
+      if (attempts >= 15) return setPaymentState("unconfirmed");
+      timer = window.setTimeout(check, 2000);
+    };
+    void check();
+    return () => {
+      stopped = true;
+      window.clearTimeout(timer);
+    };
+  }, [returned]);
 
   const loadSlots = useCallback(() => {
     api.get<{ slots: Slot[] }>(`/api/slots?courseId=${id}`).then((d) => setSlots(d.slots));
@@ -209,6 +245,21 @@ export default function CourseDetail() {
           </p>
         )}
 
+        {paymentState && (
+          <p
+            role="status"
+            className={`mx-auto mb-6 max-w-lg border-s-2 px-4 py-3 text-sm ${
+              paymentState === "paid"
+                ? "border-emerald-500 bg-emerald-50 text-emerald-800"
+                : paymentState === "checking"
+                  ? "animate-pulse border-stone-300 bg-stone-50 text-stone-600"
+                  : "border-amber-500 bg-amber-50 text-amber-900"
+            }`}
+          >
+            {t(paymentState === "paid" ? "paymentSuccess" : paymentState === "checking" ? "paymentChecking" : "paymentUnconfirmed")}
+          </p>
+        )}
+
         {!slots ? (
           <Spinner />
         ) : slots.length === 0 ? (
@@ -292,6 +343,16 @@ export default function CourseDetail() {
             {formatTime(bookingSlot.startsAt, lang)}–{formatTime(bookingSlot.endsAt, lang)}
           </p>
           <p className="mb-6 text-sm font-light text-stone-500">{t("bookingFormHint")}</p>
+
+          {sandbox && !course.customPrice && (
+            <div className="mb-6 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+              <p className="font-semibold">{t("testModeTitle")}</p>
+              <p className="mt-1 font-light">{t("testModeHint")}</p>
+              <p className="mt-2 select-all font-mono text-base tracking-wider" dir="ltr">
+                4580458045804580
+              </p>
+            </div>
+          )}
 
           <div className="mb-6 rounded-lg border border-stone-200 bg-stone-50 px-4 py-3 text-sm">
             {course.customPrice ? (

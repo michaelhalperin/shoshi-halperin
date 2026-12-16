@@ -25,6 +25,7 @@ function isCacheableGet(path: string) {
   if (path.startsWith("/api/auth")) return false;
   if (path.startsWith("/api/admin")) return false;
   if (path.startsWith("/api/bookings")) return false;
+  if (path.startsWith("/api/payments")) return false;
   if (path.includes("all=1")) return false;
   return true;
 }
@@ -179,6 +180,7 @@ export interface Booking {
   id: string;
   status: string;
   paymentStatus?: string;
+  testPayment?: boolean;
   createdAt: string;
   name: string;
   phone: string;

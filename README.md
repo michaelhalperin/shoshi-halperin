@@ -39,9 +39,11 @@ Password reset emails are sent via [Resend](https://resend.com). Configure on Re
 | `RESEND_FROM` | Verified sender, e.g. `Shoshi Halperin <noreply@yourdomain.com>` |
 | `ADMIN_NOTIFY_EMAIL` | Optional. Where new-booking alerts and contact messages go (defaults to the admin email) |
 | `PUBLIC_SITE_URL` | Optional. Site address used in email links (defaults to `https://www.shoshihalperin.com` in production) |
-| `GROW_USER_ID` | Grow (Meshulam) user id. With `GROW_PAGE_CODE`, turns on online payment for bookings |
-| `GROW_PAGE_CODE` | Grow payment page code |
-| `GROW_SANDBOX` | `true` to use Grow's sandbox instead of production |
+| `MORNING_API_KEY_ID` | morning API key id. With `MORNING_API_SECRET`, turns on online payment for bookings (needs the Best plan and the digital payments plugin) |
+| `MORNING_API_SECRET` | morning API key secret |
+| `MORNING_SANDBOX` | Required: `true` or `false`, payments stay off otherwise. `true` uses morning's sandbox and offers payment only to a logged-in admin. Sandbox and production keys are separate |
+| `MORNING_PLUGIN_ID` | Optional. Clearing plugin id; the account's default is used if unset |
+| `MORNING_DOCUMENT_TYPE` | Optional. Document issued after payment: `400` receipt (default), `320` tax invoice and receipt |
 
 ## What's included
 
