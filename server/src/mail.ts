@@ -149,7 +149,7 @@ function renderEmail({ lang, heading, intro, rows = [], buttons = [], note }: Em
     <tr><td align="center" style="padding:24px 12px;">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" dir="${dir}" style="max-width:480px;background:${palette.paper};border:1px solid ${palette.clay200};border-radius:12px;">
         <tr><td align="center" style="padding:26px 20px 4px;">
-          <img src="${clientBaseUrl()}/email-logo.png" width="112" alt="Shoshi Halperin" style="display:block;width:112px;height:auto;border:0;">
+          <img src="${clientBaseUrl()}/email-logo-flour.jpg" width="160" alt="Shoshi Halperin" style="display:block;width:160px;height:auto;border:0;border-radius:12px;">
         </td></tr>
         <tr><td style="padding:14px 26px 28px;text-align:${align};">
           <h1 style="margin:0 0 10px;font:600 28px/1.15 ${serif};color:${palette.ink};text-align:${align};">${esc(heading)}</h1>
