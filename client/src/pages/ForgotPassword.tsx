@@ -19,7 +19,13 @@ export default function ForgotPassword() {
       await api.post("/api/auth/forgot-password", { email });
       setSent(true);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : t("errorGeneric"));
+      setError(
+        err instanceof ApiError
+          ? err.code === "RATE_LIMITED"
+            ? t("errRATE_LIMITED")
+            : err.message
+          : t("errorGeneric"),
+      );
     } finally {
       setBusy(false);
     }

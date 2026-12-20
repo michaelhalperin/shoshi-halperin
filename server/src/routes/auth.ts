@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import crypto from "node:crypto";
 import { Router } from "express";
+import { forgotPasswordLimit, loginLimit, resetPasswordLimit } from "../rateLimit.js";
 import { z } from "zod";
 import { ADMIN_EMAIL } from "../adminConfig.js";
 import { clearAuthCookie, readUser, requireAuth, setAuthCookie } from "../auth.js";
@@ -36,7 +37,7 @@ function toPublicUser(user: {
   return safe;
 }
 
-authRouter.post("/login", async (req, res) => {
+authRouter.post("/login", loginLimit, async (req, res) => {
   const parsed = loginSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "Invalid input" });
 
@@ -79,7 +80,7 @@ authRouter.post("/set-password", requireAuth, async (req, res) => {
   res.json({ user: updated });
 });
 
-authRouter.post("/forgot-password", async (req, res) => {
+authRouter.post("/forgot-password", forgotPasswordLimit, async (req, res) => {
   const parsed = forgotPasswordSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "Invalid input" });
 
@@ -104,7 +105,7 @@ authRouter.post("/forgot-password", async (req, res) => {
   res.json({ ok: true, message: "If that email is registered, a reset link has been sent." });
 });
 
-authRouter.post("/reset-password", async (req, res) => {
+authRouter.post("/reset-password", resetPasswordLimit, async (req, res) => {
   const parsed = resetPasswordSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: parsed.error.errors[0]?.message ?? "Invalid input" });
 

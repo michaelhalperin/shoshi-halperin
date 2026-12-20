@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { api, ApiError } from "../api";
 import { Button, ErrorNote, Input, Textarea } from "../components/ui";
+import BusinessDetails from "../components/BusinessDetails";
 import { useI18n } from "../i18n";
 
 export default function Contact() {
@@ -22,7 +23,13 @@ export default function Contact() {
       await api.post("/api/contact", form);
       setSent(true);
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : t("errorGeneric"));
+      setError(
+        err instanceof ApiError
+          ? err.code === "RATE_LIMITED"
+            ? t("errRATE_LIMITED")
+            : err.message
+          : t("errorGeneric"),
+      );
     } finally {
       setBusy(false);
     }
@@ -81,6 +88,7 @@ export default function Contact() {
           {t("contactSend")}
         </Button>
       </form>
+      <BusinessDetails className="mt-10 border-t border-stone-200 pt-6 text-center text-sm text-stone-600" />
     </div>
   );
 }

@@ -10,7 +10,7 @@ const he: Section[] = [
   {
     title: "כללי",
     body: [
-      "האתר מופעל על ידי שושנה הלפרין, עוסק מורשה {id}{address}. האתר מאפשר להירשם ולשלם עבור סדנאות.",
+      "האתר מופעל על ידי שושנה הלפרין, עוסק מורשה {id}{address}{phone}. האתר מאפשר להירשם ולשלם עבור סדנאות.",
       "ההרשמה והתשלום באתר מהווים הסכמה לתקנון זה.",
     ],
   },
@@ -61,7 +61,7 @@ const en: Section[] = [
   {
     title: "General",
     body: [
-      "This site is operated by Shoshana Halperin, licensed dealer no. {id}{address}. It lets you sign up and pay for workshops.",
+      "This site is operated by Shoshana Halperin, licensed dealer no. {id}{address}{phone}. It lets you sign up and pay for workshops.",
       "Signing up and paying on the site means you accept these terms.",
     ],
   },
@@ -107,12 +107,13 @@ const en: Section[] = [
 
 export default function Terms() {
   const { t, lang } = useI18n();
-  const { licensedDealerNumber, address } = siteConfig.business;
+  const { licensedDealerNumber, address, phone } = siteConfig.business;
   const sections = lang === "he" ? he : en;
   const fill = (text: string) =>
     text
       .replace("{id}", licensedDealerNumber)
-      .replace("{address}", address ? (lang === "he" ? `, ${address}` : `, ${address}`) : "");
+      .replace("{address}", address ? `, ${address}` : "")
+      .replace("{phone}", phone ? (lang === "he" ? `, טלפון ${phone}` : `, phone ${phone}`) : "");
 
   return (
     <div className="mx-auto max-w-2xl py-6">

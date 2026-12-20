@@ -3,8 +3,9 @@ export const siteConfig = {
     name: "שושנה הלפרין",
     nameEn: "Shoshana Halperin",
     licensedDealerNumber: "040803587",
-    // Required by the payment provider; shown in the footer and terms once filled in.
-    address: "",
+    // Required by the payment provider: shown in the footer, contact page and terms.
+    address: "זבוטינסקי 168, בני ברק",
+    phone: "052-6029810",
   },
   credit: {
     name: "McdWebs",

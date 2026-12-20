@@ -2,7 +2,9 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../auth";
 import logo from "../assets/logo.png";
+import BusinessDetails from "./BusinessDetails";
 import { useI18n } from "../i18n";
+import { staticPageTitles, usePageMeta } from "../pageMeta";
 import { siteConfig } from "../site";
 
 const socialItems = [
@@ -53,6 +55,14 @@ export default function Layout() {
   const closeTimerRef = useRef<number | null>(null);
   const menuVisibleRef = useRef(false);
   const location = useLocation();
+
+  const titleKey = staticPageTitles[location.pathname];
+  usePageMeta(
+    titleKey !== undefined && {
+      title: titleKey ? t(titleKey) : undefined,
+      path: location.pathname,
+    },
+  );
 
   useEffect(() => {
     menuVisibleRef.current = menuVisible;
@@ -284,7 +294,9 @@ export default function Layout() {
             </div>
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-stone-200/80 pt-3">
+          <BusinessDetails className="mt-4 text-[11px] text-stone-500" />
+
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-stone-200/80 pt-3">
             <p className="flex flex-wrap items-baseline gap-x-1.5 gap-y-1 text-[11px] text-stone-400">
               <span>
                 © {new Date().getFullYear()} {t("appName")}

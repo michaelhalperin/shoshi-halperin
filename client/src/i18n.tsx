@@ -3,6 +3,9 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 const dictionaries = {
   en: {
     appName: "Shoshi Halperin",
+    homePageTitle: "Shoshi Halperin | Cooking and baking workshops",
+    siteDescription:
+      "Cooking and baking workshops with Shoshi Halperin: sourdough, fish, Mediterranean, Shabbat dinner and Bukharian cooking. Book online.",
     tagline: "Shoshi's Kitchen",
     taglineBefore: "",
     taglineName: "Shoshi's ",
@@ -153,6 +156,10 @@ const dictionaries = {
     pendingApproval: "Pending approval",
     firstName: "First name",
     lastName: "Last name",
+    country: "Country",
+    businessPhone: "Phone",
+    businessAddress: "Address",
+    licensedDealer: "Licensed dealer no.",
     termsAcceptPre: "I am 16 or older and I accept the ",
     termsLink: "terms and conditions",
     termsRequired: "Please accept the terms to continue.",
@@ -314,6 +321,7 @@ const dictionaries = {
     errSLOT_IN_PAST: "This time slot has already passed.",
     errSLOT_FULL: "This time slot is fully booked.",
     errALREADY_BOOKED: "This phone number already has a booking for this time slot.",
+    errRATE_LIMITED: "Too many attempts. Please try again later.",
     errCOUPON_NOT_FOUND: "Invalid coupon code",
     errCOUPON_INACTIVE: "This coupon is no longer active.",
     errCOUPON_EXPIRED: "This coupon has expired.",
@@ -331,6 +339,9 @@ const dictionaries = {
   },
   he: {
     appName: "שושי הלפרין",
+    homePageTitle: "שושי הלפרין | סדנאות בישול ואפייה",
+    siteDescription:
+      "סדנאות בישול ואפייה עם שושי הלפרין: מחמצת, דגים, מטבח ים תיכוני, ארוחת שבת ומטבח בוכרי. הרשמה באתר.",
     tagline: "המטבח של שושי",
     taglineBefore: "המטבח של ",
     taglineName: "שושי",
@@ -481,6 +492,10 @@ const dictionaries = {
     pendingApproval: "ממתין לאישור",
     firstName: "שם פרטי",
     lastName: "שם משפחה",
+    country: "מדינה",
+    businessPhone: "טלפון",
+    businessAddress: "כתובת",
+    licensedDealer: "עוסק מורשה",
     termsAcceptPre: "אני בן/בת 16 ומעלה ומאשר/ת את ",
     termsLink: "התקנון",
     termsRequired: "יש לאשר את התקנון כדי להמשיך.",
@@ -642,6 +657,7 @@ const dictionaries = {
     errSLOT_IN_PAST: "המועד הזה כבר עבר.",
     errSLOT_FULL: "המועד הזה מלא.",
     errALREADY_BOOKED: "למספר הטלפון הזה כבר יש הזמנה למועד הזה.",
+    errRATE_LIMITED: "יותר מדי ניסיונות. נסו שוב מאוחר יותר.",
     errCOUPON_NOT_FOUND: "קוד קופון לא תקין",
     errCOUPON_INACTIVE: "הקופון הזה כבר לא פעיל.",
     errCOUPON_EXPIRED: "תוקף הקופון הזה פג.",

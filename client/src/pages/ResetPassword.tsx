@@ -29,7 +29,13 @@ export default function ResetPassword() {
       await refreshUser();
       navigate("/admin");
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : t("errorGeneric"));
+      setError(
+        err instanceof ApiError
+          ? err.code === "RATE_LIMITED"
+            ? t("errRATE_LIMITED")
+            : err.message
+          : t("errorGeneric"),
+      );
       setBusy(false);
     }
   };

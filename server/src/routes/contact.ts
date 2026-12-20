@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { contactLimit } from "../rateLimit.js";
 import { z } from "zod";
 import { sendContactMessageEmail } from "../mail.js";
 
@@ -14,7 +15,7 @@ const contactSchema = z.object({
 });
 
 // Public: visitors send a message to the owner.
-contactRouter.post("/", async (req, res) => {
+contactRouter.post("/", contactLimit, async (req, res) => {
   const parsed = contactSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "Invalid input" });
   const { name, email, phone, message, website } = parsed.data;

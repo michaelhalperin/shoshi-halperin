@@ -15,6 +15,7 @@ import { paymentsRouter } from "./routes/payments.js";
 import { recipesRouter } from "./routes/recipes.js";
 import { shopLinksRouter } from "./routes/shopLinks.js";
 import { startBookingEmailScheduler } from "./bookingEmails.js";
+import { sitemapRouter } from "./routes/sitemap.js";
 import { slotsRouter } from "./routes/slots.js";
 import { testimonialsRouter } from "./routes/testimonials.js";
 
@@ -58,6 +59,7 @@ app.use("/api/about", aboutRouter);
 app.use("/api/gallery", galleryRouter);
 app.use("/api/testimonials", testimonialsRouter);
 app.use("/api/admin", adminRouter);
+app.use("/api/sitemap.xml", sitemapRouter);
 
 app.get("/api/health", (_req, res) => res.json({ ok: true }));
 

@@ -3,11 +3,12 @@ import { Link, useParams, useSearchParams } from "react-router-dom";
 import { api, ApiError, type CouponValidation, type Course, type Slot } from "../api";
 import PaymentCheckout from "../components/PaymentCheckout";
 import SlotCalendar, { toDateKey } from "../components/SlotCalendar";
-import { Button, CourseImage, ErrorNote, Input, Modal, ModalActions, OrnamentalDivider, Spinner } from "../components/ui";
+import { Button, CourseImage, ErrorNote, Input, Modal, ModalActions, OrnamentalDivider, Select, Spinner } from "../components/ui";
 import { formatDateTime, formatTime, isTKey, useI18n } from "../i18n";
 import { siteConfig } from "../site";
 import { descriptionParagraphs } from "../text";
 import NotFound from "./NotFound";
+import { usePageMeta } from "../pageMeta";
 
 export default function CourseDetail() {
   const { id } = useParams<{ id: string }>();
@@ -20,7 +21,7 @@ export default function CourseDetail() {
 
   // Guest booking form state
   const [bookingSlot, setBookingSlot] = useState<Slot | null>(null);
-  const [form, setForm] = useState({ name: "", lastName: "", phone: "", email: "" });
+  const [form, setForm] = useState({ name: "", lastName: "", phone: "", email: "", country: "IL" });
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [payOnline, setPayOnline] = useState(false);
   const [sandbox, setSandbox] = useState(false);
@@ -121,7 +122,7 @@ export default function CourseDetail() {
   }, [slots, selectedDate]);
 
   const openBooking = (slot: Slot) => {
-    setForm({ name: "", lastName: "", phone: "", email: "" });
+    setForm({ name: "", lastName: "", phone: "", email: "", country: "IL" });
     setAcceptTerms(false);
     setCouponCode("");
     setCouponResult(null);
@@ -198,6 +199,14 @@ export default function CourseDetail() {
       setBusy(false);
     }
   };
+
+  usePageMeta(
+    course?.id === id && {
+      title: pick(course!, "title"),
+      description: pick(course!, "description"),
+      path: `/courses/${id}`,
+    },
+  );
 
   if (notFound) return <NotFound />;
   if (!course) return <Spinner />;
@@ -457,6 +466,19 @@ export default function CourseDetail() {
                 autoComplete="email"
               />
             </div>
+            <Select
+              label={t("country")}
+              required
+              value={form.country}
+              onChange={(e) => setForm({ ...form, country: e.target.value })}
+              autoComplete="country"
+            >
+              {countryOptions(lang).map((c) => (
+                <option key={c.code} value={c.code}>
+                  {c.name}
+                </option>
+              ))}
+            </Select>
             {!course.customPrice && (
               <div>
                 <span className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.14em] text-stone-500">
@@ -519,4 +541,12 @@ export default function CourseDetail() {
       )}
     </div>
   );
+}
+
+// Israel first, then every other region the browser can name.
+function countryOptions(lang: string) {
+  const names = new Intl.DisplayNames([lang], { type: "region" });
+  const codes = "AD AE AR AT AU BE BG BR CA CH CL CN CO CY CZ DE DK EE EG ES FI FR GB GE GR HK HR HU IE IN IS IT JO JP KR KZ LT LU LV MA MD MT MX NL NO NZ PH PL PT RO RS RU SE SG SI SK TH TR UA US UY ZA".split(" ");
+  const rest = codes.map((code) => ({ code, name: names.of(code) ?? code })).sort((a, b) => a.name.localeCompare(b.name, lang));
+  return [{ code: "IL", name: names.of("IL") ?? "Israel" }, ...rest];
 }

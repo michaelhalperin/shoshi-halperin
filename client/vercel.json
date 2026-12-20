@@ -3,6 +3,10 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/sitemap.xml",
+      "destination": "https://mom-course-api.onrender.com/api/sitemap.xml"
+    },
+    {
       "source": "/api/:path*",
       "destination": "https://mom-course-api.onrender.com/api/:path*"
     },

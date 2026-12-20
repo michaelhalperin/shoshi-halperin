@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { couponLimit } from "../rateLimit.js";
 import { z } from "zod";
 import {
   couponErrorMessages,
@@ -26,7 +27,7 @@ const validateSchema = z.object({
 });
 
 // Public: check a coupon before booking.
-couponsRouter.post("/validate", async (req, res) => {
+couponsRouter.post("/validate", couponLimit, async (req, res) => {
   const parsed = validateSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "Invalid input" });
 

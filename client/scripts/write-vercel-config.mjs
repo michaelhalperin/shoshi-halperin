@@ -12,6 +12,7 @@ writeFileSync(
       buildCommand: "npm run build",
       outputDirectory: "dist",
       rewrites: [
+        { source: "/sitemap.xml", destination: `${apiUrl}/api/sitemap.xml` },
         { source: "/api/:path*", destination: `${apiUrl}/api/:path*` },
         { source: "/(.*)", destination: "/index.html" },
       ],

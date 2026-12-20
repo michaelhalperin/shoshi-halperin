@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { Router } from "express";
+import { bookingLimit } from "../rateLimit.js";
 import { z } from "zod";
 import { requireAdmin } from "../auth.js";
 import {
@@ -48,7 +49,7 @@ export async function releaseBooking(id: string) {
 }
 
 // Public: guests book with their contact details, no account needed.
-bookingsRouter.post("/", async (req, res) => {
+bookingsRouter.post("/", bookingLimit, async (req, res) => {
   const parsed = createSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "Invalid input" });
   const { slotId, name, phone, email, couponCode: rawCouponCode, lang } = parsed.data;

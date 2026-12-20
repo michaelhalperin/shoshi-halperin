@@ -4,6 +4,7 @@ import { api, type Recipe } from "../api";
 import { CourseImage, LinkedCourseLink, OrnamentalDivider, Spinner } from "../components/ui";
 import { useI18n } from "../i18n";
 import NotFound from "./NotFound";
+import { usePageMeta } from "../pageMeta";
 
 function formatLines(text: string) {
   return text
@@ -34,6 +35,14 @@ export default function RecipeDetail() {
       .then((d) => setRecipe(d.recipe))
       .catch(() => setNotFound(true));
   }, [id]);
+
+  usePageMeta(
+    recipe?.id === id && {
+      title: pick(recipe!, "title"),
+      description: pick(recipe!, "description"),
+      path: `/recipes/${id}`,
+    },
+  );
 
   if (notFound) return <NotFound />;
   if (!recipe) return <Spinner />;
